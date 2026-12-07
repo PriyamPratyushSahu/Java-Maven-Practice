@@ -3,11 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DOOMSDAY IS COMING</title>
-  <!-- Sharp Cinematic Sci-Fi / Avengers-Style Typography -->
+  <title>Doomsday Flip Clock</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
 
   <style>
     * {
@@ -17,9 +16,9 @@
     }
 
     body {
-      background: radial-gradient(circle at 50% 45%, #062849 0%, #031528 52%, #010811 100%);
+      background: radial-gradient(circle at 50% 42%, #07223d 0%, #031120 55%, #020912 100%);
       color: #ffffff;
-      font-family: "Rajdhani", sans-serif;
+      font-family: "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       height: 100vh;
       display: flex;
       flex-direction: column;
@@ -27,222 +26,184 @@
       align-items: center;
       user-select: none;
       overflow: hidden;
-      position: relative;
-    }
-
-    /* Subtle atmospheric light beam & scanline grid */
-    body::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background:
-        radial-gradient(ellipse 65% 32% at 50% 50%, rgba(0, 166, 251, 0.22) 0%, transparent 70%),
-        repeating-linear-gradient(
-          0deg,
-          rgba(255, 255, 255, 0.015) 0px,
-          rgba(255, 255, 255, 0.015) 1px,
-          transparent 1px,
-          transparent 4px
-        );
-      pointer-events: none;
-    }
-
-    /* Cinematic Widescreen Letterbox Bars */
-    .letterbox-top,
-    .letterbox-bottom {
-      position: fixed;
-      left: 0;
-      width: 100%;
-      height: 6vh;
-      background: #000000;
-      z-index: 10;
-      border-color: rgba(0, 166, 251, 0.25);
-    }
-
-    .letterbox-top {
-      top: 0;
-      border-bottom: 1px solid rgba(0, 166, 251, 0.25);
-    }
-
-    .letterbox-bottom {
-      bottom: 0;
-      border-top: 1px solid rgba(0, 166, 251, 0.25);
-    }
-
-    /* Main Avengers-Style Title */
-    .title-wrapper {
-      display: flex;
-      align-items: center;
-      gap: 1.2rem;
-      margin-bottom: 2rem;
-      z-index: 2;
-    }
-
-    .title-line {
-      width: clamp(30px, 7vw, 110px);
-      height: 2px;
-      background: linear-gradient(90deg, transparent, #00a6fb, #ffffff);
-      box-shadow: 0 0 12px #00a6fb;
-    }
-
-    .title-line.right {
-      background: linear-gradient(270deg, transparent, #00a6fb, #ffffff);
+      padding: 1rem;
     }
 
     .title {
-      font-family: "Orbitron", sans-serif;
-      font-size: clamp(1.2rem, 2.8vw, 2.35rem);
+      font-size: clamp(1.9rem, 4.4vw, 3.8rem);
       font-weight: 900;
-      letter-spacing: 0.28em;
+      letter-spacing: 0.18em;
       text-transform: uppercase;
+      color: #ffffff;
+      margin-bottom: clamp(1.2rem, 2.8vh, 2.5rem);
       text-align: center;
-      background: linear-gradient(180deg, #ffffff 0%, #e0f5ff 55%, #79cfff 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      filter:
-        drop-shadow(0 2px 0 #034078)
-        drop-shadow(0 0 18px rgba(0, 166, 251, 0.75));
+      text-shadow: 0 0 22px rgba(0, 166, 251, 0.6);
     }
 
-    /* Armored HUD Bezel Container */
-    .countdown-container {
-      position: relative;
+    /* Horizontal Outer Housing expanded to fill the space with 4 segments */
+    .flip-clock-housing {
       display: flex;
-      align-items: flex-start;
-      gap: clamp(0.6rem, 1.8vw, 1.6rem);
-      padding: clamp(1.8rem, 3.4vw, 2.8rem) clamp(2.2rem, 4.5vw, 4.2rem);
-      background: linear-gradient(180deg, rgba(3, 64, 120, 0.36) 0%, rgba(2, 20, 42, 0.65) 100%);
-      border: 1px solid rgba(0, 166, 251, 0.45);
-      /* Angled Avengers / Stark-tech chamfered corners */
-      clip-path: polygon(
-        22px 0, calc(100% - 22px) 0,
-        100% 22px, 100% calc(100% - 22px),
-        calc(100% - 22px) 100%, 22px 100%,
-        0 calc(100% - 22px), 0 22px
-      );
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(1.1rem, 3vw, 3.2rem);
+      padding: clamp(1.6rem, 3.2vw, 3rem) clamp(1.8rem, 4vw, 3.8rem);
+      background: linear-gradient(180deg, #16181c 0%, #0b0c0e 100%);
+      border-radius: 26px;
+      border: 2px solid rgba(0, 166, 251, 0.38);
       box-shadow:
-        0 25px 65px rgba(0, 0, 0, 0.9),
-        inset 0 0 40px rgba(0, 166, 251, 0.16);
-      z-index: 2;
+        0 28px 70px rgba(0, 0, 0, 0.92),
+        0 0 0 6px rgba(3, 64, 120, 0.28),
+        inset 0 1px 2px rgba(255, 255, 255, 0.14);
+      max-width: 98vw;
     }
 
-    /* Inner glowing top & bottom accent bars */
-    .countdown-container::before,
-    .countdown-container::after {
-      content: "";
-      position: absolute;
-      left: 15%;
-      width: 70%;
-      height: 2px;
-      background: linear-gradient(90deg, transparent, #00a6fb, #ffffff, #00a6fb, transparent);
-      box-shadow: 0 0 14px #00a6fb;
-    }
-
-    .countdown-container::before { top: 0; }
-    .countdown-container::after { bottom: 0; }
-
-    .time-block {
+    .unit-group {
       display: flex;
       flex-direction: column;
       align-items: center;
-      min-width: clamp(58px, 11vw, 145px);
     }
 
-    /* Heavy 3D Beveled Avengers Digits */
-    .number {
-      font-family: "Orbitron", sans-serif;
-      font-size: clamp(2.3rem, 5.8vw, 4.8rem);
-      font-weight: 900;
-      line-height: 1;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: 0.06em;
-      /* Crisp bright white face with subtle icy-blue bottom bevel */
-      background: linear-gradient(
-        180deg,
-        #ffffff 0%,
-        #ffffff 52%,
-        #bce8ff 78%,
-        #5ec8ff 100%
-      );
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      /* Multi-layered 3D steel/cobalt extrusion + cinematic cyan aura */
-      filter:
-        drop-shadow(0 1px 0 #70d0ff)
-        drop-shadow(0 2px 0 #0088d1)
-        drop-shadow(0 3px 0 #034078)
-        drop-shadow(0 4px 0 #022b52)
-        drop-shadow(0 5px 0 #011930)
-        drop-shadow(0 0 22px rgba(0, 166, 251, 0.65));
+    .digits-pair {
+      display: flex;
+      gap: clamp(6px, 0.8vw, 12px);
     }
 
-    /* Sharp Tactical Labels */
-    .label {
-      font-family: "Rajdhani", sans-serif;
-      font-size: clamp(0.7rem, 1.25vw, 1rem);
-      font-weight: 700;
-      letter-spacing: 0.32em;
+    .unit-label {
+      font-size: clamp(0.85rem, 1.55vw, 1.45rem);
+      font-weight: 800;
+      letter-spacing: 0.18em;
       text-transform: uppercase;
-      color: #bce8ff;
-      margin-top: 1rem;
-      padding-top: 0.45rem;
-      border-top: 1px solid rgba(0, 166, 251, 0.35);
-      width: 85%;
-      text-align: center;
-      text-shadow: 0 0 10px rgba(0, 166, 251, 0.6);
+      color: #e6ebf2;
+      margin-top: clamp(0.75rem, 1.6vh, 1.4rem);
     }
 
-    /* 3D Extruded Colons */
-    .colon {
-      font-family: "Orbitron", sans-serif;
-      font-size: clamp(2.1rem, 5.2vw, 4.3rem);
-      font-weight: 900;
-      line-height: 0.98;
-      background: linear-gradient(180deg, #ffffff 0%, #66ccff 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      filter:
-        drop-shadow(0 2px 0 #034078)
-        drop-shadow(0 4px 0 #011930)
-        drop-shadow(0 0 16px rgba(0, 166, 251, 0.7));
-      animation: pulseColon 1s infinite ease-in-out;
-    }
+    /* ==========================================
+       LARGE 3D SPLIT-FLAP DIGIT CARD STYLING
+       ========================================== */
+    .flip-card {
+      --card-w: clamp(58px, 9.2vw, 148px);
+      --card-h: clamp(88px, 14vw, 224px);
+      --font-sz: clamp(3.6rem, 9.2vw, 9.4rem);
+      --radius: 14px;
 
-    @keyframes pulseColon {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.55; }
-    }
-
-    /* Glossy #00a6fb / #034078 Audio Button */
-    #sound-btn {
-      position: fixed;
-      bottom: calc(6vh + 16px);
-      right: 24px;
-      z-index: 20;
-      font-family: "Orbitron", sans-serif;
-      background: linear-gradient(180deg, #00a6fb 0%, #034078 58%, #012547 100%);
-      color: #ffffff;
-      border: 1px solid #00a6fb;
-      padding: 11px 22px;
-      border-radius: 6px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      cursor: pointer;
+      position: relative;
+      width: var(--card-w);
+      height: var(--card-h);
+      perspective: 1100px;
+      border-radius: var(--radius);
+      background: #141517;
       box-shadow:
-        0 4px 14px rgba(0, 0, 0, 0.8),
-        0 0 16px rgba(0, 166, 251, 0.35),
-        inset 0 1px 1px rgba(255, 255, 255, 0.5);
-      transition: transform 0.15s ease, filter 0.15s ease;
+        0 8px 18px rgba(0, 0, 0, 0.88),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
     }
 
-    #sound-btn:hover {
-      filter: brightness(1.18);
+    /* Razor-thin dark center split line */
+    .flip-card::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 100%;
+      height: 1px;
+      background: rgba(0, 0, 0, 0.92);
+      transform: translateY(-50%);
+      z-index: 10;
     }
 
-    #sound-btn:active {
-      transform: translateY(2px);
+    .card-half {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 50%;
+      overflow: hidden;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    .card-half span {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: var(--card-h);
+      line-height: var(--card-h);
+      text-align: center;
+      font-size: var(--font-sz);
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 3px 6px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Top Half */
+    .top-static,
+    .top-flap {
+      top: 0;
+      border-radius: var(--radius) var(--radius) 0 0;
+      background: linear-gradient(180deg, #2d3036 0%, #1c1e22 100%);
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .top-static span,
+    .top-flap span {
+      top: 0;
+    }
+
+    /* Bottom Half */
+    .bottom-static,
+    .bottom-flap {
+      bottom: 0;
+      border-radius: 0 0 var(--radius) var(--radius);
+      background: linear-gradient(180deg, #181a1d 0%, #24272c 100%);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.9);
+    }
+
+    .bottom-static span,
+    .bottom-flap span {
+      bottom: 0;
+    }
+
+    /* Animated Flaps */
+    .top-flap {
+      z-index: 3;
+      transform-origin: 50% 100%;
+      transform: rotateX(0deg);
+    }
+
+    .bottom-flap {
+      z-index: 4;
+      transform-origin: 50% 0%;
+      transform: rotateX(90deg);
+    }
+
+    /* Active Flip Keyframes */
+    .flip-card.flipping .top-flap {
+      animation: flipTopDown 0.25s ease-in forwards;
+    }
+
+    .flip-card.flipping .bottom-flap {
+      animation: flipBottomDown 0.25s 0.25s ease-out forwards;
+    }
+
+    @keyframes flipTopDown {
+      0% {
+        transform: rotateX(0deg);
+        filter: brightness(1);
+      }
+      100% {
+        transform: rotateX(-90deg);
+        filter: brightness(0.45);
+      }
+    }
+
+    @keyframes flipBottomDown {
+      0% {
+        transform: rotateX(90deg);
+        filter: brightness(0.55);
+      }
+      100% {
+        transform: rotateX(0deg);
+        filter: brightness(1);
+      }
     }
   </style>
 </head>
@@ -250,34 +211,43 @@
 
 <div class="title">DOOMSDAY IS COMING</div>
 
-<div class="countdown-container">
-  <div class="time-block">
-    <div class="number" id="months">00</div>
-    <div class="label">MONTHS</div>
+<div class="flip-clock-housing">
+  <!-- DAYS -->
+  <div class="unit-group">
+    <div class="digits-pair">
+      <div class="flip-card" id="days-tens"></div>
+      <div class="flip-card" id="days-ones"></div>
+    </div>
+    <div class="unit-label">DAYS</div>
   </div>
-  <div class="colon">:</div>
-  <div class="time-block">
-    <div class="number" id="days">00</div>
-    <div class="label">DAYS</div>
+
+  <!-- HOURS -->
+  <div class="unit-group">
+    <div class="digits-pair">
+      <div class="flip-card" id="hours-tens"></div>
+      <div class="flip-card" id="hours-ones"></div>
+    </div>
+    <div class="unit-label">HOURS</div>
   </div>
-  <div class="colon">:</div>
-  <div class="time-block">
-    <div class="number" id="hours">00</div>
-    <div class="label">HOURS</div>
+
+  <!-- MINUTES -->
+  <div class="unit-group">
+    <div class="digits-pair">
+      <div class="flip-card" id="minutes-tens"></div>
+      <div class="flip-card" id="minutes-ones"></div>
+    </div>
+    <div class="unit-label">MINUTES</div>
   </div>
-  <div class="colon">:</div>
-  <div class="time-block">
-    <div class="number" id="minutes">00</div>
-    <div class="label">MINUTES</div>
-  </div>
-  <div class="colon">:</div>
-  <div class="time-block">
-    <div class="number" id="seconds">00</div>
-    <div class="label">SECONDS</div>
+
+  <!-- SECONDS -->
+  <div class="unit-group">
+    <div class="digits-pair">
+      <div class="flip-card" id="seconds-tens"></div>
+      <div class="flip-card" id="seconds-ones"></div>
+    </div>
+    <div class="unit-label">SECONDS</div>
   </div>
 </div>
-
-<button id="sound-btn">Enable Tick Audio</button>
 
 <script>
   // ==========================================
@@ -286,34 +256,72 @@
   const targetDate = new Date("2026-12-18T00:00:00");
 
   // ==========================================
-  // 2. AUDIO FILE PLAYER (TICK SOUND)
+  // 2. 3D FLIP CARD CONTROLLER
   // ==========================================
-  const tickAudio = new Audio("tick.mp3");
-  tickAudio.loop = true; // Repeats the full file seamlessly
+  class FlipDigit {
+    constructor(element) {
+      this.el = element;
+      this.currentVal = "0";
+      this.el.innerHTML = `
+        <div class="card-half top-static"><span>0</span></div>
+        <div class="card-half bottom-static"><span>0</span></div>
+        <div class="card-half top-flap"><span>0</span></div>
+        <div class="card-half bottom-flap"><span>0</span></div>
+      `;
 
-  let soundEnabled = false;
-  const soundBtn = document.getElementById("sound-btn");
-
-  soundBtn.addEventListener("click", () => {
-    soundEnabled = !soundEnabled;
-    soundBtn.textContent = soundEnabled ? "Mute Tick Audio" : "Enable Tick Audio";
-
-    if (soundEnabled) {
-      tickAudio.play().catch(() => {});
-    } else {
-      tickAudio.pause();
+      this.topStatic = this.el.querySelector(".top-static span");
+      this.bottomStatic = this.el.querySelector(".bottom-static span");
+      this.topFlap = this.el.querySelector(".top-flap span");
+      this.bottomFlap = this.el.querySelector(".bottom-flap span");
     }
-  });
 
-  function playTick() {
-    // Leave empty since tickAudio is looping automatically
+    setInitial(val) {
+      this.currentVal = val;
+      this.topStatic.textContent = val;
+      this.bottomStatic.textContent = val;
+      this.topFlap.textContent = val;
+      this.bottomFlap.textContent = val;
+    }
+
+    flipTo(newVal) {
+      if (newVal === this.currentVal) return;
+
+      const oldVal = this.currentVal;
+      this.currentVal = newVal;
+
+      this.topStatic.textContent = newVal;
+      this.bottomStatic.textContent = oldVal;
+      this.topFlap.textContent = oldVal;
+      this.bottomFlap.textContent = newVal;
+
+      this.el.classList.remove("flipping");
+      void this.el.offsetWidth;
+      this.el.classList.add("flipping");
+
+      clearTimeout(this.timer);
+      this.timer = setTimeout(() => {
+        this.bottomStatic.textContent = newVal;
+        this.topFlap.textContent = newVal;
+        this.el.classList.remove("flipping");
+      }, 500);
+    }
   }
 
+  const digits = {
+    daysTens: new FlipDigit(document.getElementById("days-tens")),
+    daysOnes: new FlipDigit(document.getElementById("days-ones")),
+    hoursTens: new FlipDigit(document.getElementById("hours-tens")),
+    hoursOnes: new FlipDigit(document.getElementById("hours-ones")),
+    minutesTens: new FlipDigit(document.getElementById("minutes-tens")),
+    minutesOnes: new FlipDigit(document.getElementById("minutes-ones")),
+    secondsTens: new FlipDigit(document.getElementById("seconds-tens")),
+    secondsOnes: new FlipDigit(document.getElementById("seconds-ones")),
+  };
 
   // ==========================================
-  // 3. COUNTDOWN CALCULATION LOGIC
+  // 3. COUNTDOWN CALCULATION LOGIC (TOTAL DAYS)
   // ==========================================
-  let lastSecond = -1;
+  let isFirstRender = true;
 
   function pad(num) {
     return String(num).padStart(2, "0");
@@ -321,50 +329,47 @@
 
   function updateCountdown() {
     const now = new Date();
+    let days = 0, hours = 0, minutes = 0, seconds = 0;
 
-    if (now >= targetDate) {
-      document.getElementById("months").textContent = "00";
-      document.getElementById("days").textContent = "00";
-      document.getElementById("hours").textContent = "00";
-      document.getElementById("minutes").textContent = "00";
-      document.getElementById("seconds").textContent = "00";
-      return;
+    if (now < targetDate) {
+      let diffMs = targetDate - now;
+
+      days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+      diffMs -= days * (1000 * 60 * 60 * 24);
+
+      hours = Math.floor(diffMs / (1000 * 60 * 60));
+      diffMs -= hours * (1000 * 60 * 60);
+
+      minutes = Math.floor(diffMs / (1000 * 60));
+      diffMs -= minutes * (1000 * 60);
+
+      seconds = Math.floor(diffMs / 1000);
     }
 
-    let months = (targetDate.getFullYear() - now.getFullYear()) * 12 + (targetDate.getMonth() - now.getMonth());
-    let tempDate = new Date(now.getTime());
-    tempDate.setMonth(tempDate.getMonth() + months);
+    const dStr = pad(days);
+    const hStr = pad(hours);
+    const minStr = pad(minutes);
+    const sStr = pad(seconds);
 
-    if (tempDate > targetDate) {
-      months--;
-      tempDate = new Date(now.getTime());
-      tempDate.setMonth(tempDate.getMonth() + months);
-    }
-
-    let diffMs = targetDate - tempDate;
-
-    const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-    diffMs -= days * (1000 * 60 * 60 * 24);
-
-    const hours = Math.floor(diffMs / (1000 * 60 * 60));
-    diffMs -= hours * (1000 * 60 * 60);
-
-    const minutes = Math.floor(diffMs / (1000 * 60));
-    diffMs -= minutes * (1000 * 60);
-
-    const seconds = Math.floor(diffMs / 1000);
-
-    document.getElementById("months").textContent = pad(months);
-    document.getElementById("days").textContent = pad(days);
-    document.getElementById("hours").textContent = pad(hours);
-    document.getElementById("minutes").textContent = pad(minutes);
-    document.getElementById("seconds").textContent = pad(seconds);
-
-    if (seconds !== lastSecond) {
-      if (lastSecond !== -1) {
-        playTick();
-      }
-      lastSecond = seconds;
+    if (isFirstRender) {
+      digits.daysTens.setInitial(dStr[0]);
+      digits.daysOnes.setInitial(dStr[1]);
+      digits.hoursTens.setInitial(hStr[0]);
+      digits.hoursOnes.setInitial(hStr[1]);
+      digits.minutesTens.setInitial(minStr[0]);
+      digits.minutesOnes.setInitial(minStr[1]);
+      digits.secondsTens.setInitial(sStr[0]);
+      digits.secondsOnes.setInitial(sStr[1]);
+      isFirstRender = false;
+    } else {
+      digits.daysTens.flipTo(dStr[0]);
+      digits.daysOnes.flipTo(dStr[1]);
+      digits.hoursTens.flipTo(hStr[0]);
+      digits.hoursOnes.flipTo(hStr[1]);
+      digits.minutesTens.flipTo(minStr[0]);
+      digits.minutesOnes.flipTo(minStr[1]);
+      digits.secondsTens.flipTo(sStr[0]);
+      digits.secondsOnes.flipTo(sStr[1]);
     }
   }
 
