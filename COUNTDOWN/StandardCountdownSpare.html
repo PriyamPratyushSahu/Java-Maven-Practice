@@ -30,7 +30,7 @@
     }
 
     .title {
-      font-size: clamp(1.9rem, 4.4vw, 3.8rem);
+      font-size: clamp(1.8rem, 4.2vw, 3.6rem);
       font-weight: 900;
       letter-spacing: 0.18em;
       text-transform: uppercase;
@@ -40,21 +40,21 @@
       text-shadow: 0 0 22px rgba(0, 166, 251, 0.6);
     }
 
-    /* Horizontal Outer Housing expanded to fill the space with 4 segments */
+    /* Horizontal Outer Housing scaled for distance viewing */
     .flip-clock-housing {
       display: flex;
       flex-direction: row;
       align-items: center;
       justify-content: center;
-      gap: clamp(1.1rem, 3vw, 3.2rem);
-      padding: clamp(1.6rem, 3.2vw, 3rem) clamp(1.8rem, 4vw, 3.8rem);
+      gap: clamp(0.9rem, 2.4vw, 2.6rem);
+      padding: clamp(1.4rem, 3vw, 2.8rem) clamp(1.6rem, 3.5vw, 3.4rem);
       background: linear-gradient(180deg, #16181c 0%, #0b0c0e 100%);
       border-radius: 26px;
       border: 2px solid rgba(0, 166, 251, 0.38);
       box-shadow:
-        0 28px 70px rgba(0, 0, 0, 0.92),
-        0 0 0 6px rgba(3, 64, 120, 0.28),
-        inset 0 1px 2px rgba(255, 255, 255, 0.14);
+              0 28px 70px rgba(0, 0, 0, 0.92),
+              0 0 0 6px rgba(3, 64, 120, 0.28),
+              inset 0 1px 2px rgba(255, 255, 255, 0.14);
       max-width: 98vw;
     }
 
@@ -64,38 +64,78 @@
       align-items: center;
     }
 
+    .unit-group.hidden {
+      display: none;
+    }
+
     .digits-pair {
       display: flex;
-      gap: clamp(6px, 0.8vw, 12px);
+      gap: clamp(5px, 0.65vw, 10px);
     }
 
     .unit-label {
-      font-size: clamp(0.85rem, 1.55vw, 1.45rem);
+      font-size: clamp(0.8rem, 1.4vw, 1.35rem);
       font-weight: 800;
       letter-spacing: 0.18em;
       text-transform: uppercase;
       color: #e6ebf2;
-      margin-top: clamp(0.75rem, 1.6vh, 1.4rem);
+      margin-top: clamp(0.7rem, 1.5vh, 1.3rem);
+    }
+
+    /* Passed Date Message Box */
+    .expired-message {
+      display: none;
+      text-align: center;
+      padding: clamp(1.8rem, 4vw, 3.2rem) clamp(2rem, 4.5vw, 4rem);
+      background: linear-gradient(180deg, #16181c 0%, #0b0c0e 100%);
+      border-radius: 26px;
+      border: 2px solid rgba(0, 166, 251, 0.45);
+      box-shadow:
+              0 28px 70px rgba(0, 0, 0, 0.92),
+              0 0 0 6px rgba(3, 64, 120, 0.28),
+              inset 0 1px 2px rgba(255, 255, 255, 0.14);
+      max-width: 92vw;
+    }
+
+    .expired-message.visible {
+      display: block;
+    }
+
+    .expired-heading {
+      font-size: clamp(1.5rem, 3.5vw, 2.8rem);
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #ffffff;
+      text-shadow: 0 0 18px rgba(0, 166, 251, 0.65);
+      margin-bottom: 0.9rem;
+    }
+
+    .expired-date {
+      font-size: clamp(1rem, 2vw, 1.6rem);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #8ad8ff;
     }
 
     /* ==========================================
        LARGE 3D SPLIT-FLAP DIGIT CARD STYLING
        ========================================== */
     .flip-card {
-      --card-w: clamp(58px, 9.2vw, 148px);
-      --card-h: clamp(88px, 14vw, 224px);
-      --font-sz: clamp(3.6rem, 9.2vw, 9.4rem);
-      --radius: 14px;
+      --card-w: clamp(48px, 7.4vw, 124px);
+      --card-h: clamp(74px, 11.4vw, 188px);
+      --font-sz: clamp(3rem, 7.4vw, 7.8rem);
+      --radius: 12px;
 
       position: relative;
       width: var(--card-w);
       height: var(--card-h);
-      perspective: 1100px;
+      perspective: 1000px;
       border-radius: var(--radius);
       background: #141517;
       box-shadow:
-        0 8px 18px rgba(0, 0, 0, 0.88),
-        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+              0 8px 18px rgba(0, 0, 0, 0.88),
+              inset 0 1px 0 rgba(255, 255, 255, 0.16);
     }
 
     /* Razor-thin dark center split line */
@@ -211,9 +251,18 @@
 
 <div class="title">DOOMSDAY IS COMING</div>
 
-<div class="flip-clock-housing">
+<div class="flip-clock-housing" id="flip-clock-housing">
+  <!-- MONTHS -->
+  <div class="unit-group" id="group-months">
+    <div class="digits-pair">
+      <div class="flip-card" id="months-tens"></div>
+      <div class="flip-card" id="months-ones"></div>
+    </div>
+    <div class="unit-label">MONTHS</div>
+  </div>
+
   <!-- DAYS -->
-  <div class="unit-group">
+  <div class="unit-group" id="group-days">
     <div class="digits-pair">
       <div class="flip-card" id="days-tens"></div>
       <div class="flip-card" id="days-ones"></div>
@@ -222,7 +271,7 @@
   </div>
 
   <!-- HOURS -->
-  <div class="unit-group">
+  <div class="unit-group" id="group-hours">
     <div class="digits-pair">
       <div class="flip-card" id="hours-tens"></div>
       <div class="flip-card" id="hours-ones"></div>
@@ -231,7 +280,7 @@
   </div>
 
   <!-- MINUTES -->
-  <div class="unit-group">
+  <div class="unit-group" id="group-minutes">
     <div class="digits-pair">
       <div class="flip-card" id="minutes-tens"></div>
       <div class="flip-card" id="minutes-ones"></div>
@@ -240,13 +289,18 @@
   </div>
 
   <!-- SECONDS -->
-  <div class="unit-group">
+  <div class="unit-group" id="group-seconds">
     <div class="digits-pair">
       <div class="flip-card" id="seconds-tens"></div>
       <div class="flip-card" id="seconds-ones"></div>
     </div>
     <div class="unit-label">SECONDS</div>
   </div>
+</div>
+
+<div class="expired-message" id="expired-message">
+  <div class="expired-heading">THIS DATE IS PASSED</div>
+  <div class="expired-date" id="expired-date-text"></div>
 </div>
 
 <script>
@@ -263,11 +317,11 @@
       this.el = element;
       this.currentVal = "0";
       this.el.innerHTML = `
-        <div class="card-half top-static"><span>0</span></div>
-        <div class="card-half bottom-static"><span>0</span></div>
-        <div class="card-half top-flap"><span>0</span></div>
-        <div class="card-half bottom-flap"><span>0</span></div>
-      `;
+          <div class="card-half top-static"><span>0</span></div>
+          <div class="card-half bottom-static"><span>0</span></div>
+          <div class="card-half top-flap"><span>0</span></div>
+          <div class="card-half bottom-flap"><span>0</span></div>
+        `;
 
       this.topStatic = this.el.querySelector(".top-static span");
       this.bottomStatic = this.el.querySelector(".bottom-static span");
@@ -308,6 +362,8 @@
   }
 
   const digits = {
+    monthsTens: new FlipDigit(document.getElementById("months-tens")),
+    monthsOnes: new FlipDigit(document.getElementById("months-ones")),
     daysTens: new FlipDigit(document.getElementById("days-tens")),
     daysOnes: new FlipDigit(document.getElementById("days-ones")),
     hoursTens: new FlipDigit(document.getElementById("hours-tens")),
@@ -318,8 +374,20 @@
     secondsOnes: new FlipDigit(document.getElementById("seconds-ones")),
   };
 
+  const groups = {
+    months: document.getElementById("group-months"),
+    days: document.getElementById("group-days"),
+    hours: document.getElementById("group-hours"),
+    minutes: document.getElementById("group-minutes"),
+    seconds: document.getElementById("group-seconds"),
+  };
+
+  const clockHousing = document.getElementById("flip-clock-housing");
+  const expiredBox = document.getElementById("expired-message");
+  const expiredDateText = document.getElementById("expired-date-text");
+
   // ==========================================
-  // 3. COUNTDOWN CALCULATION LOGIC (TOTAL DAYS)
+  // 3. COUNTDOWN CALCULATION LOGIC
   // ==========================================
   let isFirstRender = true;
 
@@ -327,31 +395,75 @@
     return String(num).padStart(2, "0");
   }
 
+  function setGroupVisibility(groupEl, shouldShow) {
+    groupEl.classList.toggle("hidden", !shouldShow);
+  }
+
+  function formatTargetDate(dateObj) {
+    return dateObj.toLocaleString(undefined, {
+      dateStyle: "full",
+      timeStyle: "medium",
+    });
+  }
+
   function updateCountdown() {
     const now = new Date();
-    let days = 0, hours = 0, minutes = 0, seconds = 0;
 
-    if (now < targetDate) {
-      let diffMs = targetDate - now;
-
-      days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-      diffMs -= days * (1000 * 60 * 60 * 24);
-
-      hours = Math.floor(diffMs / (1000 * 60 * 60));
-      diffMs -= hours * (1000 * 60 * 60);
-
-      minutes = Math.floor(diffMs / (1000 * 60));
-      diffMs -= minutes * (1000 * 60);
-
-      seconds = Math.floor(diffMs / 1000);
+    if (now >= targetDate) {
+      clockHousing.style.display = "none";
+      expiredDateText.textContent = `Target Date: ${formatTargetDate(targetDate)}`;
+      expiredBox.classList.add("visible");
+      return;
     }
 
+    clockHousing.style.display = "flex";
+    expiredBox.classList.remove("visible");
+
+    let months = (targetDate.getFullYear() - now.getFullYear()) * 12 + (targetDate.getMonth() - now.getMonth());
+    let tempDate = new Date(now.getTime());
+    tempDate.setMonth(tempDate.getMonth() + months);
+
+    if (tempDate > targetDate) {
+      months--;
+      tempDate = new Date(now.getTime());
+      tempDate.setMonth(tempDate.getMonth() + months);
+    }
+
+    let diffMs = targetDate - tempDate;
+
+    const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+    diffMs -= days * (1000 * 60 * 60 * 24);
+
+    const hours = Math.floor(diffMs / (1000 * 60 * 60));
+    diffMs -= hours * (1000 * 60 * 60);
+
+    const minutes = Math.floor(diffMs / (1000 * 60));
+    diffMs -= minutes * (1000 * 60);
+
+    const seconds = Math.floor(diffMs / 1000);
+
+    // Hide leading zero fields progressively (MONTHS -> DAYS -> HOURS -> MINUTES)
+    const showMonths = months > 0;
+    const showDays = showMonths || days > 0;
+    const showHours = showDays || hours > 0;
+    const showMinutes = showHours || minutes > 0;
+    const showSeconds = true;
+
+    setGroupVisibility(groups.months, showMonths);
+    setGroupVisibility(groups.days, showDays);
+    setGroupVisibility(groups.hours, showHours);
+    setGroupVisibility(groups.minutes, showMinutes);
+    setGroupVisibility(groups.seconds, showSeconds);
+
+    const mStr = pad(months);
     const dStr = pad(days);
     const hStr = pad(hours);
     const minStr = pad(minutes);
     const sStr = pad(seconds);
 
     if (isFirstRender) {
+      digits.monthsTens.setInitial(mStr[0]);
+      digits.monthsOnes.setInitial(mStr[1]);
       digits.daysTens.setInitial(dStr[0]);
       digits.daysOnes.setInitial(dStr[1]);
       digits.hoursTens.setInitial(hStr[0]);
@@ -362,6 +474,8 @@
       digits.secondsOnes.setInitial(sStr[1]);
       isFirstRender = false;
     } else {
+      digits.monthsTens.flipTo(mStr[0]);
+      digits.monthsOnes.flipTo(mStr[1]);
       digits.daysTens.flipTo(dStr[0]);
       digits.daysOnes.flipTo(dStr[1]);
       digits.hoursTens.flipTo(hStr[0]);

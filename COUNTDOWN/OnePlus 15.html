@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Elapsed Time Flip Clock</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      /* Exact ColorOS 17 / OnePlus palette base */
+      background-color: #040C1E;
+      color: #ffffff;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      user-select: none;
+      overflow: hidden;
+      padding: 1rem;
+      position: relative;
+    }
+
+    /* ==========================================
+       EXACT COLOROS 17 / ONEPLUS LAYERED BACKDROP
+       ========================================== */
+    .wallpaper-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      background: linear-gradient(135deg, #1B237E 0%, #3E3B9C 42%, #7D5CC6 75%, #040C1E 75.3%);
+    }
+
+    /* Deep midnight diagonal slash (#040C1E) */
+    .wallpaper-bg::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+              142deg,
+              transparent 0%,
+              transparent 56%,
+              #040C1E 56.3%,
+              #050E24 100%
+      );
+    }
+
+    /* Left Translucent Violet-Coral Glass Orb */
+    .orb-left {
+      position: absolute;
+      width: 68vw;
+      height: 68vw;
+      max-width: 980px;
+      max-height: 980px;
+      bottom: -26vw;
+      left: -8vw;
+      border-radius: 50%;
+      background:
+              radial-gradient(circle at 38% 68%, #FF3B1D 0%, #FF6B2B 28%, rgba(167, 116, 216, 0.72) 58%, rgba(110, 84, 200, 0.35) 82%, rgba(255, 255, 255, 0.35) 100%);
+      box-shadow:
+              inset 0 2px 18px rgba(255, 255, 255, 0.45),
+              0 12px 45px rgba(4, 12, 30, 0.65);
+    }
+
+    /* Bottom-Left Deep Indigo Sweep (#232A8C) */
+    .sweep-bottom {
+      position: absolute;
+      width: 85vw;
+      height: 45vw;
+      bottom: -24vw;
+      left: -15vw;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at 50% 40%, #232A8C 0%, #161D6F 65%, transparent 72%);
+      transform: rotate(-16deg);
+    }
+
+    /* Right Warm Amber-Coral Horizon Orb (#FFB020 -> #FF451E) */
+    .orb-right {
+      position: absolute;
+      width: 66vw;
+      height: 66vw;
+      max-width: 940px;
+      max-height: 940px;
+      bottom: -28vw;
+      right: -12vw;
+      border-radius: 50%;
+      background:
+              radial-gradient(circle at 55% 18%, #FFC837 0%, #FF8C24 25%, #FF451E 55%, #C92A42 85%, #4A154B 100%);
+      box-shadow:
+              inset 0 3px 16px rgba(255, 232, 140, 0.65),
+              -12px -8px 40px rgba(4, 12, 30, 0.75);
+    }
+
+    /* ==========================================
+       FOREGROUND CONTENT & COLOROS TYPOGRAPHY
+       ========================================== */
+    .content-layer {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      max-width: 98vw;
+    }
+
+    .title {
+      font-size: clamp(1.7rem, 3.8vw, 3.3rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      margin-bottom: 0.45rem;
+      text-align: center;
+      text-shadow: 0 4px 20px rgba(4, 12, 30, 0.55);
+    }
+
+    .subtitle {
+      font-size: clamp(0.85rem, 1.4vw, 1.15rem);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: rgba(255, 255, 255, 0.88);
+      margin-bottom: clamp(1.2rem, 2.8vh, 2.2rem);
+      text-align: center;
+      text-shadow: 0 2px 12px rgba(4, 12, 30, 0.65);
+    }
+
+    /* Frosted Midnight-Glass Flip Clock Housing */
+    .flip-clock-housing {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(0.85rem, 2.2vw, 2.4rem);
+      padding: clamp(1.4rem, 3vw, 2.8rem) clamp(1.6rem, 3.5vw, 3.4rem);
+      background: rgba(8, 14, 34, 0.62);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-radius: 28px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow:
+              0 28px 70px rgba(4, 12, 30, 0.75),
+              inset 0 1px 1px rgba(255, 255, 255, 0.25);
+      max-width: 98vw;
+    }
+
+    .unit-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .unit-group.hidden {
+      display: none;
+    }
+
+    .digits-pair {
+      display: flex;
+      gap: clamp(5px, 0.65vw, 10px);
+    }
+
+    .unit-label {
+      font-size: clamp(0.75rem, 1.3vw, 1.25rem);
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.92);
+      margin-top: clamp(0.7rem, 1.5vh, 1.3rem);
+      text-shadow: 0 2px 8px rgba(4, 12, 30, 0.6);
+    }
+
+    /* ==========================================
+       LARGE 3D SPLIT-FLAP DIGIT CARD STYLING
+       ========================================== */
+    .flip-card {
+      --card-w: clamp(48px, 7.4vw, 124px);
+      --card-h: clamp(74px, 11.4vw, 188px);
+      --font-sz: clamp(3rem, 7.4vw, 7.8rem);
+      --radius: 14px;
+
+      position: relative;
+      width: var(--card-w);
+      height: var(--card-h);
+      perspective: 1000px;
+      border-radius: var(--radius);
+      background: #0B1226;
+      box-shadow:
+              0 10px 22px rgba(4, 12, 30, 0.78),
+              inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+
+    /* Razor-thin dark center split line */
+    .flip-card::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 100%;
+      height: 1px;
+      background: rgba(4, 12, 30, 0.92);
+      transform: translateY(-50%);
+      z-index: 10;
+    }
+
+    .card-half {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 50%;
+      overflow: hidden;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    .card-half span {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: var(--card-h);
+      line-height: var(--card-h);
+      text-align: center;
+      font-size: var(--font-sz);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: #ffffff;
+      text-shadow: 0 3px 8px rgba(4, 12, 30, 0.55);
+    }
+
+    /* Top Half */
+    .top-static,
+    .top-flap {
+      top: 0;
+      border-radius: var(--radius) var(--radius) 0 0;
+      background: linear-gradient(180deg, #1E284A 0%, #121933 100%);
+      border-top: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .top-static span,
+    .top-flap span {
+      top: 0;
+    }
+
+    /* Bottom Half */
+    .bottom-static,
+    .bottom-flap {
+      bottom: 0;
+      border-radius: 0 0 var(--radius) var(--radius);
+      background: linear-gradient(180deg, #0D1328 0%, #17203D 100%);
+      border-bottom: 1px solid rgba(4, 12, 30, 0.9);
+    }
+
+    .bottom-static span,
+    .bottom-flap span {
+      bottom: 0;
+    }
+
+    /* Animated Flaps */
+    .top-flap {
+      z-index: 3;
+      transform-origin: 50% 100%;
+      transform: rotateX(0deg);
+    }
+
+    .bottom-flap {
+      z-index: 4;
+      transform-origin: 50% 0%;
+      transform: rotateX(90deg);
+    }
+
+    /* Active Flip Keyframes */
+    .flip-card.flipping .top-flap {
+      animation: flipTopDown 0.25s ease-in forwards;
+    }
+
+    .flip-card.flipping .bottom-flap {
+      animation: flipBottomDown 0.25s 0.25s ease-out forwards;
+    }
+
+    @keyframes flipTopDown {
+      0% {
+        transform: rotateX(0deg);
+        filter: brightness(1);
+      }
+      100% {
+        transform: rotateX(-90deg);
+        filter: brightness(0.45);
+      }
+    }
+
+    @keyframes flipBottomDown {
+      0% {
+        transform: rotateX(90deg);
+        filter: brightness(0.55);
+      }
+      100% {
+        transform: rotateX(0deg);
+        filter: brightness(1);
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Exact ColorOS 17 / OnePlus Layered Wallpaper -->
+<div class="wallpaper-bg">
+  <div class="orb-left"></div>
+  <div class="sweep-bottom"></div>
+  <div class="orb-right"></div>
+</div>
+
+<div class="content-layer">
+  <div class="title">Time Elapsed</div>
+  <div class="subtitle">Since December 9, 2026 at 8:32 PM</div>
+
+  <div class="flip-clock-housing" id="flip-clock-housing">
+    <!-- YEARS (Auto-appears when >= 1 year) -->
+    <div class="unit-group hidden" id="group-years">
+      <div class="digits-pair">
+        <div class="flip-card" id="years-tens"></div>
+        <div class="flip-card" id="years-ones"></div>
+      </div>
+      <div class="unit-label">YEARS</div>
+    </div>
+
+    <!-- MONTHS (Auto-appears when >= 1 month or >= 1 year) -->
+    <div class="unit-group hidden" id="group-months">
+      <div class="digits-pair">
+        <div class="flip-card" id="months-tens"></div>
+        <div class="flip-card" id="months-ones"></div>
+      </div>
+      <div class="unit-label">MONTHS</div>
+    </div>
+
+    <!-- DAYS -->
+    <div class="unit-group" id="group-days">
+      <div class="digits-pair">
+        <div class="flip-card" id="days-tens"></div>
+        <div class="flip-card" id="days-ones"></div>
+      </div>
+      <div class="unit-label">DAYS</div>
+    </div>
+
+    <!-- HOURS -->
+    <div class="unit-group" id="group-hours">
+      <div class="digits-pair">
+        <div class="flip-card" id="hours-tens"></div>
+        <div class="flip-card" id="hours-ones"></div>
+      </div>
+      <div class="unit-label">HOURS</div>
+    </div>
+
+    <!-- MINUTES -->
+    <div class="unit-group" id="group-minutes">
+      <div class="digits-pair">
+        <div class="flip-card" id="minutes-tens"></div>
+        <div class="flip-card" id="minutes-ones"></div>
+      </div>
+      <div class="unit-label">MINUTES</div>
+    </div>
+
+    <!-- SECONDS -->
+    <div class="unit-group" id="group-seconds">
+      <div class="digits-pair">
+        <div class="flip-card" id="seconds-tens"></div>
+        <div class="flip-card" id="seconds-ones"></div>
+      </div>
+      <div class="unit-label">SECONDS</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ==========================================
+  // 1. START DATE & TIME (9 Dec 2026, 8:32 PM)
+  // ==========================================
+  const startDate = new Date("2026-12-09T20:32:00");
+
+  // ==========================================
+  // 2. 3D FLIP CARD CONTROLLER
+  // ==========================================
+  class FlipDigit {
+    constructor(element) {
+      this.el = element;
+      this.currentVal = "0";
+      this.el.innerHTML = `
+          <div class="card-half top-static"><span>0</span></div>
+          <div class="card-half bottom-static"><span>0</span></div>
+          <div class="card-half top-flap"><span>0</span></div>
+          <div class="card-half bottom-flap"><span>0</span></div>
+        `;
+
+      this.topStatic = this.el.querySelector(".top-static span");
+      this.bottomStatic = this.el.querySelector(".bottom-static span");
+      this.topFlap = this.el.querySelector(".top-flap span");
+      this.bottomFlap = this.el.querySelector(".bottom-flap span");
+    }
+
+    setInitial(val) {
+      this.currentVal = val;
+      this.topStatic.textContent = val;
+      this.bottomStatic.textContent = val;
+      this.topFlap.textContent = val;
+      this.bottomFlap.textContent = val;
+    }
+
+    flipTo(newVal) {
+      if (newVal === this.currentVal) return;
+
+      const oldVal = this.currentVal;
+      this.currentVal = newVal;
+
+      this.topStatic.textContent = newVal;
+      this.bottomStatic.textContent = oldVal;
+      this.topFlap.textContent = oldVal;
+      this.bottomFlap.textContent = newVal;
+
+      this.el.classList.remove("flipping");
+      void this.el.offsetWidth;
+      this.el.classList.add("flipping");
+
+      clearTimeout(this.timer);
+      this.timer = setTimeout(() => {
+        this.bottomStatic.textContent = newVal;
+        this.topFlap.textContent = newVal;
+        this.el.classList.remove("flipping");
+      }, 500);
+    }
+  }
+
+  const digits = {
+    yearsTens: new FlipDigit(document.getElementById("years-tens")),
+    yearsOnes: new FlipDigit(document.getElementById("years-ones")),
+    monthsTens: new FlipDigit(document.getElementById("months-tens")),
+    monthsOnes: new FlipDigit(document.getElementById("months-ones")),
+    daysTens: new FlipDigit(document.getElementById("days-tens")),
+    daysOnes: new FlipDigit(document.getElementById("days-ones")),
+    hoursTens: new FlipDigit(document.getElementById("hours-tens")),
+    hoursOnes: new FlipDigit(document.getElementById("hours-ones")),
+    minutesTens: new FlipDigit(document.getElementById("minutes-tens")),
+    minutesOnes: new FlipDigit(document.getElementById("minutes-ones")),
+    secondsTens: new FlipDigit(document.getElementById("seconds-tens")),
+    secondsOnes: new FlipDigit(document.getElementById("seconds-ones")),
+  };
+
+  const groups = {
+    years: document.getElementById("group-years"),
+    months: document.getElementById("group-months"),
+    days: document.getElementById("group-days"),
+    hours: document.getElementById("group-hours"),
+    minutes: document.getElementById("group-minutes"),
+    seconds: document.getElementById("group-seconds"),
+  };
+
+  // ==========================================
+  // 3. ELAPSED TIME CALCULATION LOGIC
+  // ==========================================
+  let isFirstRender = true;
+
+  function pad(num) {
+    return String(num).padStart(2, "0");
+  }
+
+  function setGroupVisibility(groupEl, shouldShow) {
+    groupEl.classList.toggle("hidden", !shouldShow);
+  }
+
+  function updateElapsed() {
+    const now = new Date();
+    let years = 0, months = 0, days = 0, hours = 0, minutes = 0, seconds = 0;
+
+    if (now > startDate) {
+      // Total calendar months elapsed
+      let totalMonths =
+              (now.getFullYear() - startDate.getFullYear()) * 12 +
+              (now.getMonth() - startDate.getMonth());
+
+      let anchorDate = new Date(startDate.getTime());
+      anchorDate.setMonth(anchorDate.getMonth() + totalMonths);
+
+      // If anchorDate overshoots 'now', step back 1 month
+      if (anchorDate > now) {
+        totalMonths--;
+        anchorDate = new Date(startDate.getTime());
+        anchorDate.setMonth(anchorDate.getMonth() + totalMonths);
+      }
+
+      years = Math.floor(totalMonths / 12);
+      months = totalMonths % 12;
+
+      let diffMs = now - anchorDate;
+
+      days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+      diffMs -= days * (1000 * 60 * 60 * 24);
+
+      hours = Math.floor(diffMs / (1000 * 60 * 60));
+      diffMs -= hours * (1000 * 60 * 60);
+
+      minutes = Math.floor(diffMs / (1000 * 60));
+      diffMs -= minutes * (1000 * 60);
+
+      seconds = Math.floor(diffMs / 1000);
+    }
+
+    // Show only active non-zero leading units; once a higher unit is active,
+    // keep lower units visible (e.g., 1 Year 0 Months 5 Days)
+    const showYears = years > 0;
+    const showMonths = showYears || months > 0;
+    const showDays = showMonths || days > 0;
+    const showHours = showDays || hours > 0;
+    const showMinutes = showHours || minutes > 0;
+    const showSeconds = true;
+
+    setGroupVisibility(groups.years, showYears);
+    setGroupVisibility(groups.months, showMonths);
+    setGroupVisibility(groups.days, showDays);
+    setGroupVisibility(groups.hours, showHours);
+    setGroupVisibility(groups.minutes, showMinutes);
+    setGroupVisibility(groups.seconds, showSeconds);
+
+    const yStr = pad(years);
+    const mStr = pad(months);
+    const dStr = pad(days);
+    const hStr = pad(hours);
+    const minStr = pad(minutes);
+    const sStr = pad(seconds);
+
+    if (isFirstRender) {
+      digits.yearsTens.setInitial(yStr[0]);
+      digits.yearsOnes.setInitial(yStr[1]);
+      digits.monthsTens.setInitial(mStr[0]);
+      digits.monthsOnes.setInitial(mStr[1]);
+      digits.daysTens.setInitial(dStr[0]);
+      digits.daysOnes.setInitial(dStr[1]);
+      digits.hoursTens.setInitial(hStr[0]);
+      digits.hoursOnes.setInitial(hStr[1]);
+      digits.minutesTens.setInitial(minStr[0]);
+      digits.minutesOnes.setInitial(minStr[1]);
+      digits.secondsTens.setInitial(sStr[0]);
+      digits.secondsOnes.setInitial(sStr[1]);
+      isFirstRender = false;
+    } else {
+      digits.yearsTens.flipTo(yStr[0]);
+      digits.yearsOnes.flipTo(yStr[1]);
+      digits.monthsTens.flipTo(mStr[0]);
+      digits.monthsOnes.flipTo(mStr[1]);
+      digits.daysTens.flipTo(dStr[0]);
+      digits.daysOnes.flipTo(dStr[1]);
+      digits.hoursTens.flipTo(hStr[0]);
+      digits.hoursOnes.flipTo(hStr[1]);
+      digits.minutesTens.flipTo(minStr[0]);
+      digits.minutesOnes.flipTo(minStr[1]);
+      digits.secondsTens.flipTo(sStr[0]);
+      digits.secondsOnes.flipTo(sStr[1]);
+    }
+  }
+
+  updateElapsed();
+  setInterval(updateElapsed, 100);
+</script>
+</body>
+</html>
