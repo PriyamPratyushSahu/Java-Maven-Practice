@@ -37,17 +37,28 @@
             text-shadow: 0 0 22px rgba(0, 166, 251, 0.55);
         }
 
-        /* Vertical Stack of Timer Rows */
+        /* Vertical Stack of Timer Row Wrappers */
         .timers-list {
             width: 100%;
-            max-width: 1200px;
+            max-width: 1320px;
             display: flex;
             flex-direction: column;
             gap: clamp(0.85rem, 1.8vh, 1.35rem);
         }
 
+        /* Outer Row Wrapper holding Main Box + External Total Days Box */
+        .timer-row-wrapper {
+            display: flex;
+            flex-direction: row;
+            align-items: stretch;
+            gap: clamp(0.65rem, 1.3vw, 1.15rem);
+            width: 100%;
+        }
+
         /* Individual Timer Row: Message Left, Clock Right */
         .timer-row {
+            flex: 1 1 auto;
+            min-width: 0;
             display: flex;
             flex-direction: row;
             align-items: center;
@@ -63,9 +74,32 @@
                     inset 0 1px 2px rgba(255, 255, 255, 0.12);
         }
 
+        /* Separate External Total Days Box (Numbers Only) */
+        .total-days-box {
+            flex: 0 0 clamp(76px, 8.5vw, 124px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.75rem 0.6rem;
+            background: linear-gradient(180deg, #16181c 0%, #0b0c0e 100%);
+            border-radius: 19px;
+            border: 1.5px solid rgba(0, 166, 251, 0.35);
+            box-shadow:
+                    0 14px 38px rgba(0, 0, 0, 0.85),
+                    0 0 0 3px rgba(3, 64, 120, 0.22),
+                    inset 0 1px 2px rgba(255, 255, 255, 0.12);
+            font-family: "Inter", "Plus Jakarta Sans", sans-serif;
+            font-size: clamp(1.5rem, 2.8vw, 2.55rem);
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -0.02em;
+            color: #ffffff;
+            text-shadow: 0 0 16px rgba(0, 166, 251, 0.45);
+        }
+
         /* Left Message Column */
         .row-info {
-            flex: 1 1 280px;
+            flex: 1 1 260px;
             min-width: 0;
         }
 
@@ -81,7 +115,7 @@
 
         .row-subdate {
             font-family: "Inter", sans-serif;
-            font-size: clamp(1.2rem, 0.88vw, 0.84rem);
+            font-size: clamp(0.7rem, 0.88vw, 0.84rem);
             font-weight: 600;
             letter-spacing: 0.06em;
             color: #8ad8ff;
@@ -298,7 +332,7 @@
         }
 
         /* Responsive stacking on smaller screens */
-        @media (max-width: 900px) {
+        @media (max-width: 960px) {
             .timer-row {
                 flex-direction: column;
                 align-items: flex-start;
@@ -418,8 +452,8 @@
 
     const timerInstances = timersConfig.map((item) => {
         const targetDate = new Date(item.date);
-        const row = document.createElement("div");
-        row.className = "timer-row";
+        const wrapper = document.createElement("div");
+        wrapper.className = "timer-row-wrapper";
 
         const unitsHTML = unitNames
             .map(
@@ -435,32 +469,36 @@
             )
             .join("");
 
-        row.innerHTML = `
-            <div class="row-info">
-                <div class="row-message">${item.message}</div>
-                <div class="row-subdate">${formatDateReadable(targetDate)}</div>
+        wrapper.innerHTML = `
+            <div class="timer-row">
+                <div class="row-info">
+                    <div class="row-message">${item.message}</div>
+                    <div class="row-subdate">${formatDateReadable(targetDate)}</div>
+                </div>
+                <div class="flip-clock-group">${unitsHTML}</div>
+                <div class="expired-badge">
+                    <div class="expired-title">THIS DATE HAS PASSED</div>
+                </div>
             </div>
-            <div class="flip-clock-group">${unitsHTML}</div>
-            <div class="expired-badge">
-                <div class="expired-title">THIS DATE HAS PASSED</div>
-            </div>
+            <div class="total-days-box" data-total-days>0</div>
         `;
 
-        timersListEl.appendChild(row);
+        timersListEl.appendChild(wrapper);
 
         const groups = {};
         const digits = {};
 
         unitNames.forEach((unit) => {
-            groups[unit] = row.querySelector(`[data-unit="${unit}"]`);
-            digits[`${unit}Tens`] = new FlipDigit(row.querySelector(`[data-digit="${unit}-tens"]`));
-            digits[`${unit}Ones`] = new FlipDigit(row.querySelector(`[data-digit="${unit}-ones"]`));
+            groups[unit] = wrapper.querySelector(`[data-unit="${unit}"]`);
+            digits[`${unit}Tens`] = new FlipDigit(wrapper.querySelector(`[data-digit="${unit}-tens"]`));
+            digits[`${unit}Ones`] = new FlipDigit(wrapper.querySelector(`[data-digit="${unit}-ones"]`));
         });
 
         return {
             targetDate,
-            clockGroup: row.querySelector(".flip-clock-group"),
-            expiredBadge: row.querySelector(".expired-badge"),
+            clockGroup: wrapper.querySelector(".flip-clock-group"),
+            expiredBadge: wrapper.querySelector(".expired-badge"),
+            totalDaysBox: wrapper.querySelector("[data-total-days]"),
             groups,
             digits,
             isFirstRender: true
@@ -474,16 +512,21 @@
         const now = new Date();
 
         timerInstances.forEach((timer) => {
-            const { targetDate, clockGroup, expiredBadge, groups, digits } = timer;
+            const { targetDate, clockGroup, expiredBadge, totalDaysBox, groups, digits } = timer;
 
             if (now >= targetDate) {
                 clockGroup.style.display = "none";
                 expiredBadge.classList.add("visible");
+                totalDaysBox.textContent = "0";
                 return;
             }
 
             clockGroup.style.display = "flex";
             expiredBadge.classList.remove("visible");
+
+            // Total days remaining for the external right-side box
+            const totalDaysRemaining = Math.floor((targetDate - now) / (1000 * 60 * 60 * 24));
+            totalDaysBox.textContent = String(totalDaysRemaining);
 
             let months =
                 (targetDate.getFullYear() - now.getFullYear()) * 12 +
