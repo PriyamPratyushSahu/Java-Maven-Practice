@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Multi-Event Countdown Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: radial-gradient(circle at 50% 25%, #07223d 0%, #031120 58%, #020912 100%);
+            color: #ffffff;
+            font-family: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            user-select: none;
+            padding: clamp(1.25rem, 3.2vh, 2.4rem) clamp(0.85rem, 2.5vw, 2rem);
+        }
+
+        .page-header {
+            font-size: clamp(1.3rem, 2.7vw, 2.2rem);
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            text-align: center;
+            margin-bottom: clamp(1.2rem, 2.8vh, 2.2rem);
+            text-shadow: 0 0 22px rgba(0, 166, 251, 0.55);
+        }
+
+        /* Vertical Stack of Timer Rows */
+        .timers-list {
+            width: 100%;
+            max-width: 1200px;
+            display: flex;
+            flex-direction: column;
+            gap: clamp(0.85rem, 1.8vh, 1.35rem);
+        }
+
+        /* Individual Timer Row: Message Left, Clock Right */
+        .timer-row {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            gap: clamp(0.85rem, 2vw, 2rem);
+            padding: clamp(0.9rem, 1.8vw, 1.45rem) clamp(1.2rem, 2.4vw, 2rem);
+            background: linear-gradient(180deg, #16181c 0%, #0b0c0e 100%);
+            border-radius: 19px;
+            border: 1.5px solid rgba(0, 166, 251, 0.35);
+            box-shadow:
+                    0 14px 38px rgba(0, 0, 0, 0.85),
+                    0 0 0 3px rgba(3, 64, 120, 0.22),
+                    inset 0 1px 2px rgba(255, 255, 255, 0.12);
+        }
+
+        /* Left Message Column */
+        .row-info {
+            flex: 1 1 280px;
+            min-width: 0;
+        }
+
+        .row-message {
+            font-size: clamp(1rem, 1.8vw, 1.55rem);
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: #ffffff;
+            line-height: 1.25;
+            text-shadow: 0 0 14px rgba(0, 166, 251, 0.4);
+        }
+
+        .row-subdate {
+            font-family: "Inter", sans-serif;
+            font-size: clamp(1.2rem, 0.88vw, 0.84rem);
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            color: #8ad8ff;
+            opacity: 0.88;
+            margin-top: 0.3rem;
+        }
+
+        /* Right Countdown Segment Group */
+        .flip-clock-group {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: flex-end;
+            gap: clamp(0.6rem, 1.3vw, 1.2rem);
+            flex-shrink: 0;
+        }
+
+        .unit-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .unit-group.hidden {
+            display: none;
+        }
+
+        .digits-pair {
+            display: flex;
+            gap: clamp(4px, 0.42vw, 6px);
+        }
+
+        .unit-label {
+            font-family: "Inter", sans-serif;
+            font-size: clamp(0.56rem, 0.78vw, 0.72rem);
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: #cfd8e3;
+            margin-top: 0.45rem;
+        }
+
+        /* Passed Date State inside Row */
+        .expired-badge {
+            display: none;
+            text-align: right;
+            padding: 0.75rem 1.25rem;
+            border-radius: 12px;
+            background: rgba(3, 64, 120, 0.28);
+            border: 1px solid rgba(0, 166, 251, 0.45);
+        }
+
+        .expired-badge.visible {
+            display: block;
+        }
+
+        .expired-title {
+            font-size: clamp(0.85rem, 1.3vw, 1.12rem);
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: #ffffff;
+            text-shadow: 0 0 12px rgba(0, 166, 251, 0.65);
+        }
+
+        /* ==========================================
+           HIGH-CLARITY 3D SPLIT-FLAP CARD STYLING
+           ========================================== */
+        .flip-card {
+            --card-w: clamp(32px, 3.8vw, 56px);
+            --card-h: clamp(50px, 6vw, 88px);
+            --font-sz: clamp(1.85rem, 3.6vw, 3.45rem);
+            --radius: 8px;
+
+            position: relative;
+            width: var(--card-w);
+            height: var(--card-h);
+            perspective: 1100px;
+            border-radius: var(--radius);
+            background: #121417;
+            box-shadow:
+                    0 6px 14px rgba(0, 0, 0, 0.85),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+        }
+
+        /* Razor-thin dark center split line */
+        .flip-card::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background: rgba(0, 0, 0, 0.95);
+            transform: translateY(-50%);
+            z-index: 10;
+        }
+
+        .card-half {
+            position: absolute;
+            left: 0;
+            width: 100%;
+            height: 50%;
+            overflow: hidden;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            will-change: transform, filter;
+        }
+
+        .card-half span {
+            position: absolute;
+            left: 0;
+            width: 100%;
+            height: var(--card-h);
+            line-height: var(--card-h);
+            text-align: center;
+            font-family: "Inter", "Plus Jakarta Sans", sans-serif;
+            font-size: var(--font-sz);
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -0.02em;
+            color: #f8fafc;
+            -webkit-font-smoothing: antialiased;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+        }
+
+        /* Top Half - Subtle Top-Lit Charcoal Sheen */
+        .top-static,
+        .top-flap {
+            top: 0;
+            border-radius: var(--radius) var(--radius) 0 0;
+            background: linear-gradient(180deg, #2b2f36 0%, #1e2126 100%);
+            border-top: 1px solid rgba(255, 255, 255, 0.16);
+        }
+
+        .top-static span,
+        .top-flap span {
+            top: 0;
+        }
+
+        /* Bottom Half - Deeper Matte Charcoal for Natural Contrast */
+        .bottom-static,
+        .bottom-flap {
+            bottom: 0;
+            border-radius: 0 0 var(--radius) var(--radius);
+            background: linear-gradient(180deg, #17191d 0%, #21242a 100%);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.9);
+        }
+
+        .bottom-static span,
+        .bottom-flap span {
+            bottom: 0;
+        }
+
+        /* Animated Flaps */
+        .top-flap {
+            z-index: 3;
+            transform-origin: 50% 100%;
+            transform: rotateX(0deg);
+        }
+
+        .bottom-flap {
+            z-index: 4;
+            transform-origin: 50% 0%;
+            transform: rotateX(90deg);
+        }
+
+        /* Realistic Gravity-Drop + Damped-Landing Flip Physics (380ms total) */
+        .flip-card.flipping .top-flap {
+            animation: flipTopDown 0.19s cubic-bezier(0.37, 0.01, 0.94, 0.35) forwards;
+        }
+
+        .flip-card.flipping .bottom-flap {
+            animation: flipBottomDown 0.19s 0.19s cubic-bezier(0.15, 0.85, 0.35, 1) forwards;
+        }
+
+        /* Dynamic shadow cast onto the lower static card during the flip */
+        .flip-card.flipping .bottom-static {
+            animation: castShadowBottom 0.38s ease-out forwards;
+        }
+
+        @keyframes flipTopDown {
+            0% {
+                transform: rotateX(0deg);
+                filter: brightness(1);
+            }
+            100% {
+                transform: rotateX(-90deg);
+                filter: brightness(0.4);
+            }
+        }
+
+        @keyframes flipBottomDown {
+            0% {
+                transform: rotateX(90deg);
+                filter: brightness(1.25);
+            }
+            100% {
+                transform: rotateX(0deg);
+                filter: brightness(1);
+            }
+        }
+
+        @keyframes castShadowBottom {
+            0% {
+                filter: brightness(1);
+            }
+            50% {
+                filter: brightness(0.5);
+            }
+            100% {
+                filter: brightness(1);
+            }
+        }
+
+        /* Responsive stacking on smaller screens */
+        @media (max-width: 900px) {
+            .timer-row {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .flip-clock-group {
+                width: 100%;
+                justify-content: center;
+            }
+            .expired-badge {
+                width: 100%;
+                text-align: left;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<h1 class="page-header">Event Countdowns</h1>
+<div class="timers-list" id="timers-list"></div>
+
+<script>
+    // ==========================================
+    // 1. CONFIGURE YOUR TIMERS HERE
+    // Add, edit, or remove objects in this list
+    // ==========================================
+    const timersConfig = [
+        {
+            message: "New Year 2027",
+            date: "2027-01-01T00:00:00"
+        },
+        {
+            message: "UPSC CSE 2027 notification",
+            date: "2027-01-13T00:00:00"
+        },
+        {
+            message: "Birthday 2027",
+            date: "2027-04-28T00:00:00"
+        },
+        {
+            message: "UPSC Prelims 2027",
+            date: "2027-05-23T00:00:00"
+        },
+        {
+            message: "Past Event Example",
+            date: "2026-12-09T20:32:00"
+        }
+    ];
+
+    // ==========================================
+    // 2. 3D FLIP CARD CONTROLLER
+    // ==========================================
+    class FlipDigit {
+        constructor(element) {
+            this.el = element;
+            this.currentVal = "0";
+            this.el.innerHTML = `
+                <div class="card-half top-static"><span>0</span></div>
+                <div class="card-half bottom-static"><span>0</span></div>
+                <div class="card-half top-flap"><span>0</span></div>
+                <div class="card-half bottom-flap"><span>0</span></div>
+            `;
+
+            this.topStatic = this.el.querySelector(".top-static span");
+            this.bottomStatic = this.el.querySelector(".bottom-static span");
+            this.topFlap = this.el.querySelector(".top-flap span");
+            this.bottomFlap = this.el.querySelector(".bottom-flap span");
+        }
+
+        setInitial(val) {
+            this.currentVal = val;
+            this.topStatic.textContent = val;
+            this.bottomStatic.textContent = val;
+            this.topFlap.textContent = val;
+            this.bottomFlap.textContent = val;
+        }
+
+        flipTo(newVal) {
+            if (newVal === this.currentVal) return;
+
+            const oldVal = this.currentVal;
+            this.currentVal = newVal;
+
+            this.topStatic.textContent = newVal;
+            this.bottomStatic.textContent = oldVal;
+            this.topFlap.textContent = oldVal;
+            this.bottomFlap.textContent = newVal;
+
+            this.el.classList.remove("flipping");
+            void this.el.offsetWidth;
+            this.el.classList.add("flipping");
+
+            clearTimeout(this.timer);
+            this.timer = setTimeout(() => {
+                this.bottomStatic.textContent = newVal;
+                this.topFlap.textContent = newVal;
+                this.el.classList.remove("flipping");
+            }, 390);
+        }
+    }
+
+    // ==========================================
+    // 3. BUILD TIMER ROWS DYNAMICALLY
+    // ==========================================
+    const timersListEl = document.getElementById("timers-list");
+    const unitNames = ["months", "days", "hours", "minutes", "seconds"];
+
+    function formatDateReadable(dateObj) {
+        return dateObj.toLocaleString(undefined, {
+            dateStyle: "medium",
+            timeStyle: "short"
+        });
+    }
+
+    function pad(num) {
+        return String(num).padStart(2, "0");
+    }
+
+    const timerInstances = timersConfig.map((item) => {
+        const targetDate = new Date(item.date);
+        const row = document.createElement("div");
+        row.className = "timer-row";
+
+        const unitsHTML = unitNames
+            .map(
+                (unit) => `
+                <div class="unit-group" data-unit="${unit}">
+                    <div class="digits-pair">
+                        <div class="flip-card" data-digit="${unit}-tens"></div>
+                        <div class="flip-card" data-digit="${unit}-ones"></div>
+                    </div>
+                    <div class="unit-label">${unit.toUpperCase()}</div>
+                </div>
+            `
+            )
+            .join("");
+
+        row.innerHTML = `
+            <div class="row-info">
+                <div class="row-message">${item.message}</div>
+                <div class="row-subdate">${formatDateReadable(targetDate)}</div>
+            </div>
+            <div class="flip-clock-group">${unitsHTML}</div>
+            <div class="expired-badge">
+                <div class="expired-title">THIS DATE HAS PASSED</div>
+            </div>
+        `;
+
+        timersListEl.appendChild(row);
+
+        const groups = {};
+        const digits = {};
+
+        unitNames.forEach((unit) => {
+            groups[unit] = row.querySelector(`[data-unit="${unit}"]`);
+            digits[`${unit}Tens`] = new FlipDigit(row.querySelector(`[data-digit="${unit}-tens"]`));
+            digits[`${unit}Ones`] = new FlipDigit(row.querySelector(`[data-digit="${unit}-ones"]`));
+        });
+
+        return {
+            targetDate,
+            clockGroup: row.querySelector(".flip-clock-group"),
+            expiredBadge: row.querySelector(".expired-badge"),
+            groups,
+            digits,
+            isFirstRender: true
+        };
+    });
+
+    // ==========================================
+    // 4. UPDATE LOOP FOR ALL TIMERS
+    // ==========================================
+    function updateAllTimers() {
+        const now = new Date();
+
+        timerInstances.forEach((timer) => {
+            const { targetDate, clockGroup, expiredBadge, groups, digits } = timer;
+
+            if (now >= targetDate) {
+                clockGroup.style.display = "none";
+                expiredBadge.classList.add("visible");
+                return;
+            }
+
+            clockGroup.style.display = "flex";
+            expiredBadge.classList.remove("visible");
+
+            let months =
+                (targetDate.getFullYear() - now.getFullYear()) * 12 +
+                (targetDate.getMonth() - now.getMonth());
+
+            let tempDate = new Date(now.getTime());
+            tempDate.setMonth(tempDate.getMonth() + months);
+
+            if (tempDate > targetDate) {
+                months--;
+                tempDate = new Date(now.getTime());
+                tempDate.setMonth(tempDate.getMonth() + months);
+            }
+
+            let diffMs = targetDate - tempDate;
+
+            const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+            diffMs -= days * (1000 * 60 * 60 * 24);
+
+            const hours = Math.floor(diffMs / (1000 * 60 * 60));
+            diffMs -= hours * (1000 * 60 * 60);
+
+            const minutes = Math.floor(diffMs / (1000 * 60));
+            diffMs -= minutes * (1000 * 60);
+
+            const seconds = Math.floor(diffMs / 1000);
+
+            // Hide leading zero segments progressively
+            const showMonths = months > 0;
+            const showDays = showMonths || days > 0;
+            const showHours = showDays || hours > 0;
+            const showMinutes = showHours || minutes > 0;
+
+            groups.months.classList.toggle("hidden", !showMonths);
+            groups.days.classList.toggle("hidden", !showDays);
+            groups.hours.classList.toggle("hidden", !showHours);
+            groups.minutes.classList.toggle("hidden", !showMinutes);
+            groups.seconds.classList.remove("hidden");
+
+            const values = {
+                months: pad(months),
+                days: pad(days),
+                hours: pad(hours),
+                minutes: pad(minutes),
+                seconds: pad(seconds)
+            };
+
+            unitNames.forEach((unit) => {
+                const str = values[unit];
+                if (timer.isFirstRender) {
+                    digits[`${unit}Tens`].setInitial(str[0]);
+                    digits[`${unit}Ones`].setInitial(str[1]);
+                } else {
+                    digits[`${unit}Tens`].flipTo(str[0]);
+                    digits[`${unit}Ones`].flipTo(str[1]);
+                }
+            });
+
+            timer.isFirstRender = false;
+        });
+    }
+
+    updateAllTimers();
+    setInterval(updateAllTimers, 100);
+</script>
+</body>
+</html>
