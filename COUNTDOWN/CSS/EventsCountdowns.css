@@ -1,0 +1,337 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: radial-gradient(circle at 50% 25%, #07223d 0%, #031120 58%, #020912 100%);
+    color: #ffffff;
+    font-family: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    user-select: none;
+    padding: clamp(1.25rem, 3.2vh, 2.4rem) clamp(0.85rem, 2.5vw, 2rem);
+}
+
+.page-header {
+    font-size: clamp(1.3rem, 2.7vw, 2.2rem);
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-align: center;
+    margin-bottom: clamp(1.2rem, 2.8vh, 2.2rem);
+    text-shadow: 0 0 22px rgba(0, 166, 251, 0.55);
+}
+
+/* Vertical Stack of Timer Row Wrappers */
+.timers-list {
+    width: 100%;
+    max-width: 1320px;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(0.85rem, 1.8vh, 1.35rem);
+}
+
+/* Outer Row Wrapper holding Main Box + External Total Days Box */
+.timer-row-wrapper {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    gap: clamp(0.65rem, 1.3vw, 1.15rem);
+    width: 100%;
+}
+
+/* Individual Timer Row: Message Left, Clock Right */
+.timer-row {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: clamp(0.85rem, 2vw, 2rem);
+    padding: clamp(0.9rem, 1.8vw, 1.45rem) clamp(1.2rem, 2.4vw, 2rem);
+    background: linear-gradient(180deg, #16181c 0%, #0b0c0e 100%);
+    border-radius: 19px;
+    border: 1.5px solid rgba(0, 166, 251, 0.35);
+    box-shadow:
+            0 14px 38px rgba(0, 0, 0, 0.85),
+            0 0 0 3px rgba(3, 64, 120, 0.22),
+            inset 0 1px 2px rgba(255, 255, 255, 0.12);
+}
+
+/* Separate External Total Days Box (Numbers Only) */
+.total-days-box {
+    flex: 0 0 clamp(76px, 8.5vw, 124px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.75rem 0.6rem;
+    background: linear-gradient(180deg, #16181c 0%, #0b0c0e 100%);
+    border-radius: 19px;
+    border: 1.5px solid rgba(0, 166, 251, 0.35);
+    box-shadow:
+            0 14px 38px rgba(0, 0, 0, 0.85),
+            0 0 0 3px rgba(3, 64, 120, 0.22),
+            inset 0 1px 2px rgba(255, 255, 255, 0.12);
+    font-family: "Inter", "Plus Jakarta Sans", sans-serif;
+    font-size: clamp(1.5rem, 2.8vw, 2.55rem);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+    text-shadow: 0 0 16px rgba(0, 166, 251, 0.45);
+}
+
+/* Left Message Column */
+.row-info {
+    flex: 1 1 260px;
+    min-width: 0;
+}
+
+.row-message {
+    font-size: clamp(1rem, 1.8vw, 1.55rem);
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #ffffff;
+    line-height: 1.25;
+    text-shadow: 0 0 14px rgba(0, 166, 251, 0.4);
+}
+
+.row-subdate {
+    font-family: "Inter", sans-serif;
+    font-size: clamp(0.7rem, 0.88vw, 0.84rem);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: #8ad8ff;
+    opacity: 0.88;
+    margin-top: 0.3rem;
+}
+
+/* Right Countdown Segment Group */
+.flip-clock-group {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    gap: clamp(0.6rem, 1.3vw, 1.2rem);
+    flex-shrink: 0;
+}
+
+.unit-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.unit-group.hidden {
+    display: none;
+}
+
+.digits-pair {
+    display: flex;
+    gap: clamp(4px, 0.42vw, 6px);
+}
+
+.unit-label {
+    font-family: "Inter", sans-serif;
+    font-size: clamp(0.56rem, 0.78vw, 0.72rem);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #cfd8e3;
+    margin-top: 0.45rem;
+}
+
+/* Passed Date State inside Row */
+.expired-badge {
+    display: none;
+    text-align: right;
+    padding: 0.75rem 1.25rem;
+    border-radius: 12px;
+    background: rgba(3, 64, 120, 0.28);
+    border: 1px solid rgba(0, 166, 251, 0.45);
+}
+
+.expired-badge.visible {
+    display: block;
+}
+
+.expired-title {
+    font-size: clamp(0.85rem, 1.3vw, 1.12rem);
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #ffffff;
+    text-shadow: 0 0 12px rgba(0, 166, 251, 0.65);
+}
+
+/* ==========================================
+   HIGH-CLARITY 3D SPLIT-FLAP CARD STYLING
+   ========================================== */
+.flip-card {
+    --card-w: clamp(32px, 3.8vw, 56px);
+    --card-h: clamp(50px, 6vw, 88px);
+    --font-sz: clamp(1.85rem, 3.6vw, 3.45rem);
+    --radius: 8px;
+
+    position: relative;
+    width: var(--card-w);
+    height: var(--card-h);
+    perspective: 1100px;
+    border-radius: var(--radius);
+    background: #121417;
+    box-shadow:
+            0 6px 14px rgba(0, 0, 0, 0.85),
+            inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+/* Razor-thin dark center split line */
+.flip-card::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background: rgba(0, 0, 0, 0.95);
+    transform: translateY(-50%);
+    z-index: 10;
+}
+
+.card-half {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 50%;
+    overflow: hidden;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    will-change: transform, filter;
+}
+
+.card-half span {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: var(--card-h);
+    line-height: var(--card-h);
+    text-align: center;
+    font-family: "Inter", "Plus Jakarta Sans", sans-serif;
+    font-size: var(--font-sz);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    color: #f8fafc;
+    -webkit-font-smoothing: antialiased;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+}
+
+/* Top Half - Subtle Top-Lit Charcoal Sheen */
+.top-static,
+.top-flap {
+    top: 0;
+    border-radius: var(--radius) var(--radius) 0 0;
+    background: linear-gradient(180deg, #2b2f36 0%, #1e2126 100%);
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.top-static span,
+.top-flap span {
+    top: 0;
+}
+
+/* Bottom Half - Deeper Matte Charcoal for Natural Contrast */
+.bottom-static,
+.bottom-flap {
+    bottom: 0;
+    border-radius: 0 0 var(--radius) var(--radius);
+    background: linear-gradient(180deg, #17191d 0%, #21242a 100%);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.9);
+}
+
+.bottom-static span,
+.bottom-flap span {
+    bottom: 0;
+}
+
+/* Animated Flaps */
+.top-flap {
+    z-index: 3;
+    transform-origin: 50% 100%;
+    transform: rotateX(0deg);
+}
+
+.bottom-flap {
+    z-index: 4;
+    transform-origin: 50% 0%;
+    transform: rotateX(90deg);
+}
+
+/* Realistic Gravity-Drop + Damped-Landing Flip Physics (380ms total) */
+.flip-card.flipping .top-flap {
+    animation: flipTopDown 0.19s cubic-bezier(0.37, 0.01, 0.94, 0.35) forwards;
+}
+
+.flip-card.flipping .bottom-flap {
+    animation: flipBottomDown 0.19s 0.19s cubic-bezier(0.15, 0.85, 0.35, 1) forwards;
+}
+
+/* Dynamic shadow cast onto the lower static card during the flip */
+.flip-card.flipping .bottom-static {
+    animation: castShadowBottom 0.38s ease-out forwards;
+}
+
+@keyframes flipTopDown {
+    0% {
+        transform: rotateX(0deg);
+        filter: brightness(1);
+    }
+    100% {
+        transform: rotateX(-90deg);
+        filter: brightness(0.4);
+    }
+}
+
+@keyframes flipBottomDown {
+    0% {
+        transform: rotateX(90deg);
+        filter: brightness(1.25);
+    }
+    100% {
+        transform: rotateX(0deg);
+        filter: brightness(1);
+    }
+}
+
+@keyframes castShadowBottom {
+    0% {
+        filter: brightness(1);
+    }
+    50% {
+        filter: brightness(0.5);
+    }
+    100% {
+        filter: brightness(1);
+    }
+}
+
+/* Responsive stacking on smaller screens */
+@media (max-width: 960px) {
+    .timer-row {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .flip-clock-group {
+        width: 100%;
+        justify-content: center;
+    }
+    .expired-badge {
+        width: 100%;
+        text-align: left;
+    }
+}
